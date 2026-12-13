@@ -100,6 +100,13 @@ public class PanelReservas extends JPanel {
             }
         });
 
+        btnEliminar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                eliminarReserva();
+            }
+        });
+
         cmbActividad.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -117,7 +124,9 @@ public class PanelReservas extends JPanel {
         modeloSocios.addTableModelListener(new TableModelListener() {
             @Override
             public void tableChanged(TableModelEvent e) {
+                actualizarReservasSocios(e);
                 actualizarSocios();
+                actualizarAforo();
             }
         });
 
@@ -208,5 +217,57 @@ public class PanelReservas extends JPanel {
         spnPlazas.setValue(1);
 
         JOptionPane.showMessageDialog(this, "Reserva realizada correctamente.");
+    }
+
+    private void eliminarReserva() {
+
+        int fila = tablaReservas.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona una reserva para eliminar.");
+            return;
+        }
+
+        int respuesta = JOptionPane.showConfirmDialog(this, "¿Seguro que quieres eliminar la reserva?", "Confirmar eliminacion", JOptionPane.YES_NO_OPTION);
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+            modeloTabla.removeRow(fila);
+            actualizarAforo();
+        }
+    }
+
+    private void actualizarReservasSocios(TableModelEvent e) {
+
+        int fila = e.getFirstRow();
+
+        if (fila < 0 || fila >= cmbSocio.getItemCount()) {
+            return;
+        }
+
+        String socioAnterior = cmbSocio.getItemAt(fila);
+
+        if (e.getType() == TableModelEvent.DELETE) {
+
+            for (int i = modeloTabla.getRowCount() - 1; i >= 0; i--) {
+                if (socioAnterior.equals(modeloTabla.getValueAt(i, 0))) {
+                    modeloTabla.removeRow(i);
+                }
+            }
+        }
+
+        if (e.getType() == TableModelEvent.UPDATE) {
+
+            String nombre = modeloSocios.getValueAt(fila, 0).toString();
+            String apellidos = modeloSocios.getValueAt(fila, 1).toString();
+            String telefono = modeloSocios.getValueAt(fila, 2).toString();
+
+            String socioNuevo = nombre + " " + apellidos + " - " + telefono;
+
+            for (int i = 0; i < modeloTabla.getRowCount(); i++) {
+                if (socioAnterior.equals(modeloTabla.getValueAt(i, 0))) {
+                    modeloTabla.setValueAt(socioNuevo, i, 0);
+                }
+            }
+        }
     }
 }

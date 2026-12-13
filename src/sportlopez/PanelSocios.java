@@ -172,7 +172,7 @@ public class PanelSocios extends JPanel {
             return;
         }
 
-        int respuesta = JOptionPane.showConfirmDialog(this, "¿Seguro que quieres eliminar al socio?", "Confirmar eliminacion", JOptionPane.YES_NO_OPTION);
+        int respuesta = JOptionPane.showConfirmDialog(this, "¿Seguro que quieres eliminar al socio y sus reservas?", "Confirmar eliminacion", JOptionPane.YES_NO_OPTION);
 
         if (respuesta == JOptionPane.YES_OPTION) {
             modeloTabla.removeRow(fila);
