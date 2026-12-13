@@ -37,7 +37,7 @@ public class PanelSocios extends JPanel {
         txtTelefono = new JTextField();
         txtEdad = new JTextField();
 
-        String[] cuotas = {"Basica","Completa","Estudiante"};
+        String[] cuotas = {"Mensual","Premium","Joven"};
         cmbCuota = new JComboBox<String>(cuotas);
 
         panelFormulario.add(new JLabel("Nombre:"));
