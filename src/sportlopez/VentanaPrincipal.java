@@ -16,7 +16,7 @@ public class VentanaPrincipal extends JFrame {
         setSize(920, 720);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout());	
 
         barraMenu = new JMenuBar();
         menuArchivo = new JMenu("Archivo");

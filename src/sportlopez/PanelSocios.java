@@ -1,7 +1,11 @@
 package sportlopez;
 
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 public class PanelSocios extends JPanel {
@@ -83,10 +87,112 @@ public class PanelSocios extends JPanel {
 
         JScrollPane scroll = new JScrollPane(tablaSocios);
 
-        scroll.setBorder(
-                BorderFactory.createTitledBorder("Listado de socios"));
+        scroll.setBorder(BorderFactory.createTitledBorder("Listado de socios"));
 
         add(panelSuperior, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
+
+        btnAlta.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                altaSocio();
+            }
+        });
+
+        btnModificar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                modificarSocio();
+            }
+        });
+
+        btnEliminar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                eliminarSocio();
+            }
+        });
+
+        btnLimpiar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                limpiarFormulario();
+            }
+        });
+
+        tablaSocios.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting()) {
+                    cargarSocio();
+                }
+            }
+        });
+    }
+
+    private void altaSocio() {
+
+        Object[] socio = {txtNombre.getText(),txtApellidos.getText(),txtTelefono.getText(),txtEdad.getText(),cmbCuota.getSelectedItem()};
+        modeloTabla.addRow(socio);
+        limpiarFormulario();
+    }
+
+    private void modificarSocio() {
+
+        int fila = tablaSocios.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un socio para modificar.");
+            return;
+        }
+
+        modeloTabla.setValueAt(txtNombre.getText(), fila, 0);
+        modeloTabla.setValueAt(txtApellidos.getText(), fila, 1);
+        modeloTabla.setValueAt(txtTelefono.getText(), fila, 2);
+        modeloTabla.setValueAt(txtEdad.getText(), fila, 3);
+        modeloTabla.setValueAt(cmbCuota.getSelectedItem(), fila, 4);
+
+        limpiarFormulario();
+    }
+
+    private void eliminarSocio() {
+
+        int fila = tablaSocios.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un socio para eliminar.");
+            return;
+        }
+
+        int respuesta = JOptionPane.showConfirmDialog(this,"¿Seguro que quieres eliminar al socio?","Confirmar eliminacion",JOptionPane.YES_NO_OPTION);
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+            modeloTabla.removeRow(fila);
+            limpiarFormulario();
+        }
+    }
+
+    private void cargarSocio() {
+
+        int fila = tablaSocios.getSelectedRow();
+
+        if (fila != -1) {
+            txtNombre.setText(modeloTabla.getValueAt(fila, 0).toString());
+            txtApellidos.setText(modeloTabla.getValueAt(fila, 1).toString());
+            txtTelefono.setText(modeloTabla.getValueAt(fila, 2).toString());
+            txtEdad.setText(modeloTabla.getValueAt(fila, 3).toString());
+            cmbCuota.setSelectedItem(modeloTabla.getValueAt(fila, 4));
+        }
+    }
+
+    private void limpiarFormulario() {
+
+        tablaSocios.clearSelection();
+
+        txtNombre.setText("");
+        txtApellidos.setText("");
+        txtTelefono.setText("");
+        txtEdad.setText("");
+        cmbCuota.setSelectedIndex(0);
     }
 }
