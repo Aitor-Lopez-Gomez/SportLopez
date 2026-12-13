@@ -1,7 +1,12 @@
 package sportlopez;
 
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.text.ParseException;
 import javax.swing.*;
+import javax.swing.event.TableModelEvent;
+import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
 
 public class PanelReservas extends JPanel {
@@ -17,11 +22,14 @@ public class PanelReservas extends JPanel {
 
     private JTable tablaReservas;
     private DefaultTableModel modeloTabla;
+    private DefaultTableModel modeloSocios;
 
     private String[] actividades = {"Boxeo","Spinning","Zumba","CrossFit","Entrenamiento funcional"};
     private int[] aforos = {18,24,22,16,14};
 
-    public PanelReservas() {
+    public PanelReservas(PanelSocios panelSocios) {
+
+        modeloSocios = panelSocios.getModeloTabla();
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -84,5 +92,121 @@ public class PanelReservas extends JPanel {
 
         add(panelSuperior, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
+
+        btnReservar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                realizarReserva();
+            }
+        });
+
+        cmbActividad.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                actualizarAforo();
+            }
+        });
+
+        cmbDia.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                actualizarAforo();
+            }
+        });
+
+        modeloSocios.addTableModelListener(new TableModelListener() {
+            @Override
+            public void tableChanged(TableModelEvent e) {
+                actualizarSocios();
+            }
+        });
+
+        actualizarSocios();
+        actualizarAforo();
+    }
+
+    private void actualizarSocios() {
+
+        Object seleccionado = cmbSocio.getSelectedItem();
+
+        cmbSocio.removeAllItems();
+
+        for (int i = 0; i < modeloSocios.getRowCount(); i++) {
+
+            String nombre = modeloSocios.getValueAt(i, 0).toString();
+            String apellidos = modeloSocios.getValueAt(i, 1).toString();
+            String telefono = modeloSocios.getValueAt(i, 2).toString();
+
+            cmbSocio.addItem(nombre + " " + apellidos + " - " + telefono);
+        }
+
+        if (seleccionado != null) {
+            for (int i = 0; i < cmbSocio.getItemCount(); i++) {
+                if (seleccionado.equals(cmbSocio.getItemAt(i))) {
+                    cmbSocio.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
+    }
+
+    private int calcularPlazasDisponibles() {
+
+        String actividad = cmbActividad.getSelectedItem().toString();
+        String dia = cmbDia.getSelectedItem().toString();
+
+        int ocupadas = 0;
+        int aforoMaximo = aforos[cmbActividad.getSelectedIndex()];
+
+        for (int i = 0; i < modeloTabla.getRowCount(); i++) {
+
+            String actividadReserva = modeloTabla.getValueAt(i, 1).toString();
+            String diaReserva = modeloTabla.getValueAt(i, 2).toString();
+
+            if (actividad.equals(actividadReserva) && dia.equals(diaReserva)) {
+                ocupadas += Integer.parseInt(modeloTabla.getValueAt(i, 3).toString());
+            }
+        }
+
+        return aforoMaximo - ocupadas;
+    }
+
+    private void actualizarAforo() {
+
+        int disponibles = calcularPlazasDisponibles();
+
+        lblAforo.setText(disponibles + " plazas disponibles");
+    }
+
+    private void realizarReserva() {
+
+        if (cmbSocio.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Debes registrar un socio primero.");
+            return;
+        }
+
+        try {
+            spnPlazas.commitEdit();
+        } catch (ParseException e) {
+            JOptionPane.showMessageDialog(this, "Introduce un numero de plazas valido.");
+            return;
+        }
+
+        int plazas = (int) spnPlazas.getValue();
+
+        if (plazas > calcularPlazasDisponibles()) {
+            JOptionPane.showMessageDialog(this, "No hay suficientes plazas disponibles.");
+            return;
+        }
+
+        Object[] reserva = {cmbSocio.getSelectedItem(),cmbActividad.getSelectedItem(),cmbDia.getSelectedItem(),plazas};
+
+        modeloTabla.addRow(reserva);
+
+        actualizarAforo();
+
+        spnPlazas.setValue(1);
+
+        JOptionPane.showMessageDialog(this, "Reserva realizada correctamente.");
     }
 }

@@ -1,6 +1,8 @@
 package sportlopez;
 
 import java.awt.BorderLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.*;
 
 public class VentanaPrincipal extends JFrame {
@@ -12,17 +14,22 @@ public class VentanaPrincipal extends JFrame {
 
     public VentanaPrincipal() {
 
-        setTitle("SPORTLOPEZ - Gestion deportiva");
-        setSize(920, 720);
+        setTitle("SportLopez - Gestion deportiva");
+        setSize(1000, 650);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());	
+        setLayout(new BorderLayout());
 
         barraMenu = new JMenuBar();
         menuArchivo = new JMenu("Archivo");
         opcionSalir = new JMenuItem("Salir");
 
-        opcionSalir.addActionListener(e -> System.exit(0));
+        opcionSalir.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                System.exit(0);
+            }
+        });
 
         menuArchivo.add(opcionSalir);
         barraMenu.add(menuArchivo);
@@ -30,8 +37,11 @@ public class VentanaPrincipal extends JFrame {
 
         pestanas = new JTabbedPane();
 
-        pestanas.addTab("Socios", new PanelSocios());
-        pestanas.addTab("Actividades y reservas", new PanelReservas());
+        PanelSocios panelSocios = new PanelSocios();
+        PanelReservas panelReservas = new PanelReservas(panelSocios);
+
+        pestanas.addTab("Socios", panelSocios);
+        pestanas.addTab("Actividades y reservas", panelReservas);
         pestanas.addTab("Graficas", new JPanel());
         pestanas.addTab("Ocupacion", new JPanel());
 

@@ -249,4 +249,7 @@ public class PanelSocios extends JPanel {
 
         return true;
     }
+    public DefaultTableModel getModeloTabla() {
+        return modeloTabla;
+    }
 }
