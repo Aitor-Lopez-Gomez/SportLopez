@@ -37,7 +37,7 @@ public class PanelSocios extends JPanel {
         txtTelefono = new JTextField();
         txtEdad = new JTextField();
 
-        String[] cuotas = {"Basica", "Completa", "Estudiante"};
+        String[] cuotas = {"Basica","Completa","Estudiante"};
         cmbCuota = new JComboBox<String>(cuotas);
 
         panelFormulario.add(new JLabel("Nombre:"));
@@ -72,7 +72,7 @@ public class PanelSocios extends JPanel {
         panelSuperior.add(panelFormulario, BorderLayout.CENTER);
         panelSuperior.add(panelBotones, BorderLayout.SOUTH);
 
-        String[] columnas = {"Nombre", "Apellidos", "Telefono", "Edad", "Cuota"};
+        String[] columnas = {"Nombre","Apellidos","Telefono","Edad","Cuota"};
 
         modeloTabla = new DefaultTableModel(columnas, 0) {
             @Override
@@ -86,7 +86,6 @@ public class PanelSocios extends JPanel {
         tablaSocios.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         JScrollPane scroll = new JScrollPane(tablaSocios);
-
         scroll.setBorder(BorderFactory.createTitledBorder("Listado de socios"));
 
         add(panelSuperior, BorderLayout.NORTH);
@@ -132,7 +131,12 @@ public class PanelSocios extends JPanel {
 
     private void altaSocio() {
 
-        Object[] socio = {txtNombre.getText(),txtApellidos.getText(),txtTelefono.getText(),txtEdad.getText(),cmbCuota.getSelectedItem()};
+        if (!validarDatos(-1)) {
+            return;
+        }
+
+        Object[] socio = {txtNombre.getText().trim(),txtApellidos.getText().trim(),txtTelefono.getText().trim(),txtEdad.getText().trim(),cmbCuota.getSelectedItem()};
+
         modeloTabla.addRow(socio);
         limpiarFormulario();
     }
@@ -146,10 +150,14 @@ public class PanelSocios extends JPanel {
             return;
         }
 
-        modeloTabla.setValueAt(txtNombre.getText(), fila, 0);
-        modeloTabla.setValueAt(txtApellidos.getText(), fila, 1);
-        modeloTabla.setValueAt(txtTelefono.getText(), fila, 2);
-        modeloTabla.setValueAt(txtEdad.getText(), fila, 3);
+        if (!validarDatos(fila)) {
+            return;
+        }
+
+        modeloTabla.setValueAt(txtNombre.getText().trim(), fila, 0);
+        modeloTabla.setValueAt(txtApellidos.getText().trim(), fila, 1);
+        modeloTabla.setValueAt(txtTelefono.getText().trim(), fila, 2);
+        modeloTabla.setValueAt(txtEdad.getText().trim(), fila, 3);
         modeloTabla.setValueAt(cmbCuota.getSelectedItem(), fila, 4);
 
         limpiarFormulario();
@@ -164,7 +172,7 @@ public class PanelSocios extends JPanel {
             return;
         }
 
-        int respuesta = JOptionPane.showConfirmDialog(this,"¿Seguro que quieres eliminar al socio?","Confirmar eliminacion",JOptionPane.YES_NO_OPTION);
+        int respuesta = JOptionPane.showConfirmDialog(this, "¿Seguro que quieres eliminar al socio?", "Confirmar eliminacion", JOptionPane.YES_NO_OPTION);
 
         if (respuesta == JOptionPane.YES_OPTION) {
             modeloTabla.removeRow(fila);
@@ -194,5 +202,51 @@ public class PanelSocios extends JPanel {
         txtTelefono.setText("");
         txtEdad.setText("");
         cmbCuota.setSelectedIndex(0);
+    }
+
+    private boolean validarDatos(int filaActual) {
+
+        String nombre = txtNombre.getText().trim();
+        String apellidos = txtApellidos.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+        String edad = txtEdad.getText().trim();
+
+        if (nombre.isEmpty() || apellidos.isEmpty() || telefono.isEmpty() || edad.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Debes completar todos los campos.");
+            return false;
+        }
+
+        if (!telefono.matches("[0-9]{9}")) {
+            JOptionPane.showMessageDialog(this, "El telefono debe tener 9 digitos.");
+            return false;
+        }
+
+        try {
+            int edadNumerica = Integer.parseInt(edad);
+
+            if (edadNumerica <= 0 || edadNumerica > 120) {
+                JOptionPane.showMessageDialog(this, "Introduce una edad valida.");
+                return false;
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "La edad debe ser un numero entero.");
+            return false;
+        }
+
+        for (int i = 0; i < modeloTabla.getRowCount(); i++) {
+
+            if (i != filaActual) {
+
+                String telefonoRegistrado = modeloTabla.getValueAt(i, 2).toString();
+
+                if (telefono.equals(telefonoRegistrado)) {
+                    JOptionPane.showMessageDialog(this, "Ya existe un socio con ese telefono.");
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 }
