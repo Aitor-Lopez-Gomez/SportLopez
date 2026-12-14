@@ -43,14 +43,13 @@ public class PanelSocios extends JPanel {
         panelFormulario.add(txtEdad);
         panelFormulario.add(new JLabel("Tipo de cuota:"));
         panelFormulario.add(cmbCuota);
-        
+       
         JPanel panelBotones = new JPanel(new FlowLayout());
 
         btnAlta = new JButton("Dar de alta");
         btnModificar = new JButton("Modificar");
         btnEliminar = new JButton("Eliminar");
         btnLimpiar = new JButton("Limpiar");
-
         panelBotones.add(btnAlta);
         panelBotones.add(btnModificar);
         panelBotones.add(btnEliminar);
@@ -79,35 +78,30 @@ public class PanelSocios extends JPanel {
 
         add(panelSuperior, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
-
         btnAlta.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 altaSocio();
             }
         });
-
         btnModificar.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 modificarSocio();
             }
         });
-
         btnEliminar.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 eliminarSocio();
             }
         });
-
         btnLimpiar.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 limpiarFormulario();
             }
         });
-
         tablaSocios.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
             @Override
             public void valueChanged(ListSelectionEvent e) {
@@ -119,50 +113,38 @@ public class PanelSocios extends JPanel {
     }
 
     private void altaSocio() {
-
         if (!validarDatos(-1)) {
             return;
         }
-
         Object[] socio = {txtNombre.getText().trim(),txtApellidos.getText().trim(),txtTelefono.getText().trim(),txtEdad.getText().trim(),cmbCuota.getSelectedItem()};
-
         modeloTabla.addRow(socio);
         limpiarFormulario();
     }
-
     private void modificarSocio() {
-
         int fila = tablaSocios.getSelectedRow();
-
         if (fila == -1) {
             JOptionPane.showMessageDialog(this, "Selecciona un socio para modificar.");
             return;
         }
-
         if (!validarDatos(fila)) {
             return;
         }
-
         modeloTabla.setValueAt(txtNombre.getText().trim(), fila, 0);
         modeloTabla.setValueAt(txtApellidos.getText().trim(), fila, 1);
         modeloTabla.setValueAt(txtTelefono.getText().trim(), fila, 2);
         modeloTabla.setValueAt(txtEdad.getText().trim(), fila, 3);
         modeloTabla.setValueAt(cmbCuota.getSelectedItem(), fila, 4);
-
         limpiarFormulario();
     }
 
     private void eliminarSocio() {
-
         int fila = tablaSocios.getSelectedRow();
-
         if (fila == -1) {
             JOptionPane.showMessageDialog(this, "Selecciona un socio para eliminar.");
             return;
         }
 
         int respuesta = JOptionPane.showConfirmDialog(this, "¿Seguro que quieres eliminar al socio y sus reservas?", "Confirmar eliminacion", JOptionPane.YES_NO_OPTION);
-
         if (respuesta == JOptionPane.YES_OPTION) {
             modeloTabla.removeRow(fila);
             limpiarFormulario();
@@ -170,9 +152,7 @@ public class PanelSocios extends JPanel {
     }
 
     private void cargarSocio() {
-
         int fila = tablaSocios.getSelectedRow();
-
         if (fila != -1) {
             txtNombre.setText(modeloTabla.getValueAt(fila, 0).toString());
             txtApellidos.setText(modeloTabla.getValueAt(fila, 1).toString());
@@ -183,9 +163,7 @@ public class PanelSocios extends JPanel {
     }
 
     private void limpiarFormulario() {
-
         tablaSocios.clearSelection();
-
         txtNombre.setText("");
         txtApellidos.setText("");
         txtTelefono.setText("");
@@ -194,7 +172,6 @@ public class PanelSocios extends JPanel {
     }
 
     private boolean validarDatos(int filaActual) {
-
         String nombre = txtNombre.getText().trim();
         String apellidos = txtApellidos.getText().trim();
         String telefono = txtTelefono.getText().trim();
@@ -209,10 +186,8 @@ public class PanelSocios extends JPanel {
             JOptionPane.showMessageDialog(this, "El telefono debe tener 9 digitos.");
             return false;
         }
-
         try {
             int edadNumerica = Integer.parseInt(edad);
-
             if (edadNumerica <= 0 || edadNumerica > 120) {
                 JOptionPane.showMessageDialog(this, "Introduce una edad valida.");
                 return false;
@@ -224,9 +199,7 @@ public class PanelSocios extends JPanel {
         }
 
         for (int i = 0; i < modeloTabla.getRowCount(); i++) {
-
             if (i != filaActual) {
-
                 String telefonoRegistrado = modeloTabla.getValueAt(i, 2).toString();
 
                 if (telefono.equals(telefonoRegistrado)) {
@@ -235,7 +208,6 @@ public class PanelSocios extends JPanel {
                 }
             }
         }
-
         return true;
     }
     public DefaultTableModel getModeloTabla() {
