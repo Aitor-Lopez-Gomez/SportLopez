@@ -237,4 +237,7 @@ public class PanelReservas extends JPanel {
     public String[] getActividades() {
         return actividades;
     }
+    public int getAforoMaximo(int indice) {
+        return aforos[indice];
+    }
 }
