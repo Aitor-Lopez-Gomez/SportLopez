@@ -17,6 +17,8 @@ public class PanelOcupacion extends JPanel {
     private PanelReservas panelReservas;
     private DefaultTableModel modeloReservas;
     private int porcentaje = 0;
+    private int objetivo = 0;
+    private Timer timer;
 
     public PanelOcupacion(PanelReservas panelReservas) {
         this.panelReservas = panelReservas;
@@ -35,7 +37,6 @@ public class PanelOcupacion extends JPanel {
 
         JPanel panelLateral = new JPanel(new BorderLayout());
         panelLateral.add(panelOpciones,BorderLayout.NORTH);
-
         lblOcupacion = new JLabel("Ocupacion: 0%",SwingConstants.CENTER);
 
         panelBarra = new JPanel() {
@@ -43,13 +44,21 @@ public class PanelOcupacion extends JPanel {
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 int ancho = 80;
-                int alto = 300;
+                int alto = Math.min(300,Math.max(0,getHeight() - 60));
                 int x = (getWidth() - ancho) / 2;
                 int relleno = alto * porcentaje / 100;
 
                 g.setColor(Color.WHITE);
                 g.fillRect(x,30,ancho,alto);
-                g.setColor(Color.BLUE);
+
+                if (porcentaje < 50) {
+                    g.setColor(Color.GREEN);
+                } else if (porcentaje < 80) {
+                    g.setColor(Color.YELLOW);
+                } else {
+                    g.setColor(Color.RED);
+                }
+
                 g.fillRect(x,30 + alto - relleno,ancho,relleno);
                 g.setColor(Color.BLACK);
                 g.drawRect(x,30,ancho,alto);
@@ -59,6 +68,24 @@ public class PanelOcupacion extends JPanel {
         add(panelLateral,BorderLayout.WEST);
         add(panelBarra,BorderLayout.CENTER);
         add(lblOcupacion,BorderLayout.SOUTH);
+
+        timer = new Timer(15,new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (porcentaje < objetivo) {
+                    porcentaje++;
+                } else if (porcentaje > objetivo) {
+                    porcentaje--;
+                }
+
+                lblOcupacion.setText("Ocupacion: " + porcentaje + "%");
+                panelBarra.repaint();
+
+                if (porcentaje == objetivo) {
+                    timer.stop();
+                }
+            }
+        });
 
         cmbActividad.addActionListener(new ActionListener() {
             @Override
@@ -96,8 +123,7 @@ public class PanelOcupacion extends JPanel {
                 ocupadas += Integer.parseInt(modeloReservas.getValueAt(i,3).toString());
             }
         }
-        porcentaje = ocupadas * 100 / aforo;
-        lblOcupacion.setText("Ocupacion: " + porcentaje + "%");
-        panelBarra.repaint();
+        objetivo = ocupadas * 100 / aforo;
+        timer.start();
     }
 }
