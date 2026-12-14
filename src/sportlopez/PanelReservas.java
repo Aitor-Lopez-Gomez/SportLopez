@@ -270,4 +270,11 @@ public class PanelReservas extends JPanel {
             }
         }
     }
+    public DefaultTableModel getModeloTabla() {
+        return modeloTabla;
+    }
+
+    public String[] getActividades() {
+        return actividades;
+    }
 }
